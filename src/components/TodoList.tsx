@@ -1,4 +1,4 @@
-import { useContext, useState } from "react";
+import { useContext, useMemo, useState } from "react";
 import Todo from "./Todo";
 import { TodosContext } from "../contexts/TodosContext";
 
@@ -12,12 +12,25 @@ export default function TodoList() {
   if (!context) return null;
   const { todos, setTodos } = context;
 
-  // فلترة نظيفة في خطوة واحدة
-  const todosToBeRendered = todos.filter((t) => {
-    if (displayTodosType === "completed") return t.isCompleted;
-    if (displayTodosType === "notCompleted") return !t.isCompleted;
-    return true;
-  });
+  let todosToBeRendered = todos;
+  
+  const completedTodos = useMemo (  ()=>{
+    console.log("hi")
+    return todos.filter( (t)=> {return t.isCompleted  } )
+  } , [todos]  )
+
+
+  const notCompletedTodos = useMemo ( ()=>{
+    return todos.filter( (t)=>{return !t.isCompleted} )
+  } , [todos] )
+
+ if (displayTodosType === "completed") {
+  todosToBeRendered = completedTodos;
+} else if (displayTodosType === "notCompleted") {
+  todosToBeRendered = notCompletedTodos;
+} else {
+  todosToBeRendered = todos;
+}
 
   function handleAddClick() {
     if (!titleInput.trim()) return;
@@ -39,7 +52,7 @@ export default function TodoList() {
   }
 
   return (
-    <div className="w-full max-w-md h-[85vh]  bg-white flex flex-col p-4 rounded-md shadow-lg">
+    <div className="w-full max-w-md min-h-[25vh]  bg-white flex flex-col p-4 rounded-md shadow-lg">
       <h1 className="text-3xl font-bold text-center">مهامي</h1>
 
       {/* line */}
